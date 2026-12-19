@@ -1,0 +1,59 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out portfolio
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          path: source
+
+      - name: Validate and stage static files
+        run: |
+          for script in source/*.js; do node --check "$script"; done
+          mkdir public
+          rsync -r --exclude='.*' --include='*/' \
+            --include='*.html' --include='*.css' --include='*.js' --include='*.json' \
+            --include='*.png' --include='*.jpg' --include='*.webp' --include='*.svg' \
+            --include='*.ico' --include='*.woff2' --include='*.pdf' --include='*.txt' \
+            --exclude='*' source/ public/
+          touch public/.nojekyll
+          test -s public/index.html
+          test -s public/resume.pdf
+
+      - name: Check out hosting branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: Nithishkumar654/snk.dev
+          ref: gh-pages
+          path: site
+          ssh-key: ${{ secrets.SNK_PAGES_KEY }}
+
+      - name: Publish to gh-pages
+        run: |
+          rsync -r --delete --exclude='.git' public/ site/
+          cd site
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Published files already match."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish snk.portfolio $GITHUB_SHA"
+          git push origin HEAD:refs/heads/gh-pages
