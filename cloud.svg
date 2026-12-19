@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+<defs>
+ <filter id="mist" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".013 .035" numOctaves="5" seed="23" result="wind"/>
+  <feDisplacementMap in="SourceGraphic" in2="wind" scale="65" xChannelSelector="R" yChannelSelector="G"/>
+  <feGaussianBlur stdDeviation="2"/>
+ </filter>
+ <linearGradient id="light" x2="0" y2="1">
+  <stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+</defs>
+<g filter="url(#mist)" fill="url(#light)">
+ <path d="M35 144 Q110 116 181 118 Q206 95 253 104 Q295 73 328 78 Q388 10 473 73 Q515 59 555 103 Q612 91 646 121 L760 149 L580 168 L72 162Z"/>
+ <path opacity=".72" d="M60 124Q198 113 247 85Q287 88 338 113L480 126Z M426 140Q579 112 610 87Q635 72 673 108L755 123Z"/>
+</g></svg>
